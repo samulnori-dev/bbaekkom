@@ -1,0 +1,14 @@
+fastapi==0.136.0
+uvicorn[standard]==0.45.0
+
+# setting 관리
+pydantic==2.13.3
+pydantic-settings==2.14.0
+
+# LLM, AI
+openai==2.32.0
+google-genai==1.73.1
+langchain==1.2.15
+
+# 이미지 데이터 수신
+python-multipart==0.0.26

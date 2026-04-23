@@ -1,0 +1,69 @@
+name: bbaekkom
+
+services:
+  bbaekkom-mysql:
+    image: mysql:8.0
+    container_name: bbaekkom-mysql-local
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      TZ: Asia/Seoul
+    command:
+      - --default-time-zone=+09:00
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  bbaekkom-backend:
+    container_name: bbaekkom-backend-local
+    build:
+      context: ./back-end
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Seoul
+      - JAVA_OPTS=-Xms512m -Xmx512m
+      - SPRING_PROFILES_ACTIVE=local
+      - SPRING_DATASOURCE_URL=jdbc:mysql://bbaekkom-mysql:3306/${MYSQL_DATABASE}?serverTimezone=Asia/Seoul
+      - SPRING_DATASOURCE_USERNAME=${MYSQL_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      - bbaekkom-mysql
+    restart: unless-stopped
+
+  bbaekkom-redis:
+    image: redis:alpine
+    container_name: bbaekkom-redis-local
+    ports:
+      - "6379:6379"
+    environment:
+      TZ: Asia/Seoul
+
+  bbaekkom-ai:
+    container_name: bbaekkom-ai-local
+    build:
+      context: ./ai
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - TZ=Asia/Seoul
+    restart: unless-stopped
+
+  bbaekkom-frontend:
+    container_name: bbaekkom-frontend-local
+    build:
+      context: ./front-end
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - TZ=Asia/Seoul
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
