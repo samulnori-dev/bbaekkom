@@ -77,6 +77,30 @@ class TTSProviderException(BaseAppException):
             data=data
         )
 
+class VisionValidationException(BaseAppException):
+    """
+    이미지 객체 후보 추출 요청 데이터가 올바르지 않을 때 발생하는 예외입니다.
+    """
+    def __init__(self, message: str, data: Optional[dict[str, Any]] = None):
+        super().__init__(
+            message=message,
+            status_code=400,
+            error_code="VISION_VALIDATION_ERROR",
+            data=data
+        )
+
+class VisionModelException(BaseAppException):
+    """
+    이미지 객체 후보 추출 모델 로드 또는 추론 중 문제가 생겼을 때 발생하는 예외입니다.
+    """
+    def __init__(self, message: str, data: Optional[dict[str, Any]] = None):
+        super().__init__(
+            message=message,
+            status_code=502,
+            error_code="VISION_MODEL_ERROR",
+            data=data
+        )
+
 class ValidationException(BaseAppException):
     """
     비즈니스 로직 검증 에러

@@ -75,6 +75,14 @@ public enum ErrorCode {
     // ========================
     /** 존재하지 않는 캐릭터 */
     CHARACTER_NOT_FOUND(HttpStatus.NOT_FOUND, "존재하지 않는 캐릭터입니다."),
+    /** 사물 이미지 파일 누락 */
+    OBJECT_IMAGE_FILE_REQUIRED(HttpStatus.BAD_REQUEST, "이미지 파일은 필수입니다."),
+    /** 지원하지 않는 사물 이미지 파일 형식 */
+    UNSUPPORTED_OBJECT_IMAGE_CONTENT_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 이미지 형식입니다."),
+    /** 사물 이미지 파일 읽기 실패 */
+    OBJECT_IMAGE_FILE_READ_FAILED(HttpStatus.BAD_REQUEST, "이미지 파일을 읽을 수 없습니다."),
+    /** 사물 후보 임시 저장 실패 */
+    OBJECT_CANDIDATE_STORAGE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "사물 이미지 후보 저장 중 오류가 발생했습니다."),
     /** 히든 프롬프트 개수 초과 */
     HIDDEN_PROMPT_LIMIT_EXCEEDED(HttpStatus.BAD_REQUEST, "히든 프롬프트는 최대 10개까지 생성 가능합니다."),
     /** 존재하지 않는 히든 프롬프트 */

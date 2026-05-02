@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings
 
 
@@ -31,6 +32,13 @@ class Settings(BaseSettings):
     cloud_tts_audio_encoding: str = "MP3"
     cloud_tts_audio_content_type: str = "audio/mpeg"
     cloud_tts_sample_rate_hertz: int = 24000
+    vision_detector_model: str = "yolo26n-seg.pt"
+    vision_detector_device: str = ""
+    vision_detector_confidence_threshold: float = Field(default=0.35, ge=0.0, le=1.0)
+    vision_detector_image_size: int = Field(default=1024, ge=320, le=2048)
+    vision_detector_max_image_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
+    vision_detector_max_candidates: int = Field(default=1, ge=1, le=5)
+    vision_detector_include_mask_image: bool = False
 
     project_name: str = "Bbaekkom AI Server"
 

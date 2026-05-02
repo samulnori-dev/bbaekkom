@@ -60,6 +60,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/profiles/*/characters/**").authenticated()
                         .requestMatchers("/api/v1/profiles/*/chats/**").authenticated()
+                        .requestMatchers("/api/v1/profiles/*/objects/**").authenticated()
                         // 소셜 로그인, 토큰 재발급은 인증 없이 접근 가능
                         .requestMatchers("/api/v1/auth/login").permitAll()
                         .requestMatchers("/api/v1/auth/token/refresh").permitAll()

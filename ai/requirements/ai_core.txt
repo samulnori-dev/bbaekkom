@@ -10,3 +10,4 @@ Pillow==9.5.0
 numpy==1.26.4
 transformers==4.57.6
 simple-lama-inpainting==0.1.2
+ultralytics==8.4.0
