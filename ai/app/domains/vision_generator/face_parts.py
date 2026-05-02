@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 from app.core.exceptions import LLMException
 
@@ -185,8 +185,8 @@ def _detect_grounded_face_parts(image: Image.Image) -> list[_GroundedDetection]:
         outputs=outputs,
         input_ids=inputs.input_ids,
         target_sizes=[image.size[::-1]],
-        box_threshold=0.22,
-        text_threshold=0.18,
+        box_threshold=0.16,
+        text_threshold=0.12,
     )
 
     raw_boxes = results.get("boxes", [])
@@ -340,6 +340,82 @@ def _select_grounded_eye_boxes(
     )
 
 
+def _select_grounded_face_boxes(
+    detections: list[_GroundedDetection],
+    image_width: int,
+    image_height: int,
+) -> dict[str, BoundingBox]:
+    eyes = sorted(
+        [detection for detection in detections if detection.role == "eye"],
+        key=lambda detection: detection.score,
+        reverse=True,
+    )
+    left_eye_box, right_eye_box = _select_grounded_eye_boxes(eyes, image_width, image_height)
+    nose = _select_best_grounded_detection(detections, "nose")
+    mouth = _select_best_grounded_detection(detections, "mouth")
+
+    if nose is None:
+        logger.warning(
+            "GroundingDINO missed nose; using inferred nose box. detections=%s",
+            [asdict(detection) for detection in detections],
+        )
+    if mouth is None:
+        logger.warning(
+            "GroundingDINO missed mouth; using inferred mouth box. detections=%s",
+            [asdict(detection) for detection in detections],
+        )
+
+    return {
+        "left_eye": left_eye_box,
+        "right_eye": right_eye_box,
+        "nose": nose.box
+        if nose is not None
+        else _infer_missing_face_part_box("nose", left_eye_box, right_eye_box, image_width, image_height),
+        "mouth": mouth.box
+        if mouth is not None
+        else _infer_missing_face_part_box("mouth", left_eye_box, right_eye_box, image_width, image_height),
+    }
+
+
+def _infer_missing_face_part_box(
+    part: str,
+    left_eye: BoundingBox,
+    right_eye: BoundingBox,
+    image_width: int,
+    image_height: int,
+) -> BoundingBox:
+    left_center_x = left_eye.x + left_eye.width / 2
+    left_center_y = left_eye.y + left_eye.height / 2
+    right_center_x = right_eye.x + right_eye.width / 2
+    right_center_y = right_eye.y + right_eye.height / 2
+    eye_distance = max(1.0, abs(right_center_x - left_center_x))
+    eye_center_x = (left_center_x + right_center_x) / 2
+    eye_center_y = (left_center_y + right_center_y) / 2
+    average_eye_height = max(1.0, (left_eye.height + right_eye.height) / 2)
+
+    if part == "nose":
+        width = max(image_width * 0.035, eye_distance * 0.2)
+        height = max(image_height * 0.025, average_eye_height * 0.5)
+        center_x = eye_center_x
+        center_y = eye_center_y + eye_distance * 0.28
+    else:
+        width = max(image_width * 0.08, eye_distance * 0.52)
+        height = max(image_height * 0.035, average_eye_height * 0.65)
+        center_x = eye_center_x
+        center_y = eye_center_y + eye_distance * 0.62
+
+    return _clamp_box(
+        BoundingBox(
+            x=int(round(center_x - width / 2)),
+            y=int(round(center_y - height / 2)),
+            width=max(1, int(round(width))),
+            height=max(1, int(round(height))),
+        ),
+        image_width,
+        image_height,
+    )
+
+
 def _box_overlap_ratio(first: BoundingBox, second: BoundingBox) -> float:
     left = max(first.x, second.x)
     top = max(first.y, second.y)
@@ -441,6 +517,67 @@ def _clean_grounded_sam_mask(
     if int((output > 0).sum()) < 16:
         return None
     return output
+
+
+def _segment_grounded_boxes_with_sam(
+    image: Image.Image,
+    boxes: dict[str, BoundingBox],
+) -> dict[str, np.ndarray]:
+    model, processor, device = _load_sam()
+    names = list(FACE_PART_NAMES)
+    input_boxes = [[_box_to_xyxy(boxes[name]) for name in names]]
+    inputs = processor(image, input_boxes=input_boxes, return_tensors="pt").to(device)
+
+    import torch
+
+    with torch.no_grad():
+        outputs = model(**inputs)
+
+    masks_tensor = processor.post_process_masks(
+        outputs.pred_masks.detach().cpu(),
+        inputs["original_sizes"].detach().cpu(),
+        inputs["reshaped_input_sizes"].detach().cpu(),
+    )[0]
+    scores = outputs.iou_scores.detach().cpu().numpy()[0]
+    masks = masks_tensor.numpy()
+
+    part_masks: dict[str, np.ndarray] = {}
+    for index, name in enumerate(names):
+        selected = _select_sam_mask(masks[index], scores[index])
+        cleaned = _clean_grounded_sam_mask(
+            selected,
+            boxes[name],
+            image_width=image.width,
+            image_height=image.height,
+        )
+        if cleaned is None:
+            logger.warning(
+                "SAM failed to create a stable mask; using inferred ellipse mask. part=%s box=%s",
+                name,
+                asdict(boxes[name]),
+            )
+            cleaned = _ellipse_mask_from_box(boxes[name], image.width, image.height)
+        part_masks[name] = cleaned
+    return part_masks
+
+
+def _ellipse_mask_from_box(
+    box: BoundingBox,
+    image_width: int,
+    image_height: int,
+) -> np.ndarray:
+    mask = Image.new("L", (image_width, image_height), 0)
+    draw = ImageDraw.Draw(mask)
+    draw.ellipse(
+        (
+            box.x,
+            box.y,
+            box.x + box.width,
+            box.y + box.height,
+        ),
+        fill=255,
+    )
+    return np.array(mask, dtype=np.uint8)
 
 
 def _box_to_xyxy(box: BoundingBox) -> list[int]:

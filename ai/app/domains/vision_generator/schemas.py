@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class FacePartBoundingBox(BaseModel):
@@ -63,12 +63,53 @@ class GeneratedCharacterImage(BaseModel):
     )
 
 
+class CharacterImageResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    mime_type: str = Field(serialization_alias="mimeType")
+    width: int
+    height: int
+    base64: str
+
+
+class FacePositionPartResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    center_x: float = Field(serialization_alias="centerX")
+    center_y: float = Field(serialization_alias="centerY")
+    width: float
+    height: float
+    rotation: float = 0
+
+
+class FacePositionPartsResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    left_eye: FacePositionPartResponse = Field(serialization_alias="leftEye")
+    right_eye: FacePositionPartResponse = Field(serialization_alias="rightEye")
+    nose: FacePositionPartResponse
+    mouth: FacePositionPartResponse
+
+
+class FacePositionResponse(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    coordinate_type: str = Field(default="NORMALIZED", serialization_alias="coordinateType")
+    parts: FacePositionPartsResponse
+
+
 class CharacterGenerationData(BaseModel):
-    image: GeneratedCharacterImage
-    prompt: str
+    model_config = ConfigDict(populate_by_name=True)
+
+    image: CharacterImageResponse
+    face_position: FacePositionResponse = Field(serialization_alias="facePosition")
 
 
 class CharacterGenerationResponse(BaseModel):
     status: int
     message: str
     data: CharacterGenerationData
+
+    @field_serializer("message")
+    def serialize_message(self, _message: str) -> str:
+        return "캐릭터 이미지 생성 성공"
