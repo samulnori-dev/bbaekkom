@@ -90,7 +90,7 @@ pipeline {
                             cd ${DEPLOY_PATH}
                             export DOCKER_HUB_USERNAME=${DOCKER_HUB_CREDS_USR}
                             docker pull ${DOCKER_HUB_CREDS_USR}/bbaekkom-backend:latest
-                            docker-compose -f infra/docker-compose-backend.yml up -d
+                            docker compose -f infra/docker-compose-backend.yml up -d
                             docker image prune -f
                         '
                         """
