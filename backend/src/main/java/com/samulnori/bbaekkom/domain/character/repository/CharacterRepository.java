@@ -14,6 +14,8 @@ public interface CharacterRepository extends JpaRepository<Character, Long> {
     @Query("SELECT c FROM Character c " +
            "JOIN FETCH c.profile p " +
            "JOIN FETCH p.user u " +
+           "JOIN FETCH c.faceStyle fs " +
+           "JOIN FETCH fs.personality pe " +
            "WHERE c.id = :id")
     Optional<Character> findByIdWithProfile(@Param("id") Long id);
 

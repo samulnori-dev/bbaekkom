@@ -151,6 +151,7 @@ public class ReportService {
                         .characterId(cs.getCharacter().getId())
                         .characterName(cs.getCharacter().getCharacterName())
                         .characterImageUrl(cs.getCharacter().getCharacterImageUrl())
+                        .thumbnailImageUrl(cs.getCharacter().getThumbnailImageUrl())
                         .startedAt(cs.getStartedAt())
                         .endedAt(cs.getEndedAt())
                         .conversationSummary(cs.getConversationSummary())

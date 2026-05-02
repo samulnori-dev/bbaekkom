@@ -14,6 +14,7 @@ public class CharacterDetailResponse {
     private final String characterName;
     private final String objectName;
     private final String characterImageUrl;
+    private final String thumbnailImageUrl;
     private final LocalDateTime lastChatAt;
     private final Integer lastTimerMinutes;
     private final LocalDateTime createdAt;
@@ -26,6 +27,7 @@ public class CharacterDetailResponse {
                 .characterName(character.getCharacterName())
                 .objectName(character.getObjectName())
                 .characterImageUrl(character.getCharacterImageUrl())
+                .thumbnailImageUrl(character.getThumbnailImageUrl())
                 .lastChatAt(character.getLastChatAt())
                 .lastTimerMinutes(character.getLastTimerMinutes())
                 .createdAt(character.getCreatedAt())

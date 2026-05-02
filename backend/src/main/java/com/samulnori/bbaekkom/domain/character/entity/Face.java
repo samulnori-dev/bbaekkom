@@ -1,5 +1,6 @@
 package com.samulnori.bbaekkom.domain.character.entity;
 
+import com.samulnori.bbaekkom.common.enums.Emotion;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,7 +15,6 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import com.samulnori.bbaekkom.common.enums.Emotion;
 
 @Entity
 @Getter
@@ -28,8 +28,8 @@ public class Face {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "personality_id")
-    private Personality personality;
+    @JoinColumn(name = "face_style_id", nullable = false)
+    private FaceStyle faceStyle;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -47,5 +47,6 @@ public class Face {
     @Column(name = "mouth_url", nullable = false, length = 2048)
     private String mouthUrl;
 
-
+    @Column(name = "part_metadata", nullable = false, columnDefinition = "json")
+    private String partMetadata;
 }

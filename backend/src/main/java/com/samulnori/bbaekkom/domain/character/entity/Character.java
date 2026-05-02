@@ -31,8 +31,8 @@ public class Character {
     private Profile profile;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "personality_id", nullable = false)
-    private Personality personality;
+    @JoinColumn(name = "face_style_id", nullable = false)
+    private FaceStyle faceStyle;
 
     @Column(name = "character_name", nullable = false, length = 20)
     private String characterName;
@@ -42,6 +42,9 @@ public class Character {
 
     @Column(name = "character_image_url", nullable = false, length = 2048)
     private String characterImageUrl;
+
+    @Column(name = "thumbnail_image_url", nullable = false, length = 2048)
+    private String thumbnailImageUrl;
 
     @Column(name = "face_position", nullable = false, columnDefinition = "json")
     private String facePosition;
@@ -63,6 +66,10 @@ public class Character {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public Personality getPersonality() {
+        return faceStyle.getPersonality();
+    }
 
     public void updateCharacterName(String characterName) {
         this.characterName = characterName;

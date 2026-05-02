@@ -14,7 +14,8 @@ public interface ChatSessionRepository extends JpaRepository<ChatSession, Long> 
 
     @Query("SELECT cs FROM ChatSession cs " +
            "JOIN FETCH cs.character c " +
-           "JOIN FETCH c.personality pe " +
+           "JOIN FETCH c.faceStyle fs " +
+           "JOIN FETCH fs.personality pe " +
            "JOIN FETCH c.profile p " +
            "JOIN FETCH p.user u " +
            "WHERE cs.id = :id")
