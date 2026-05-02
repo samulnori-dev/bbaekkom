@@ -37,6 +37,38 @@ export type DeleteCharacterParams = GetCharacterDetailParams;
 
 export type DeleteCharacterResult = null;
 
+export type ObjectCandidateBoundingBox = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type ObjectCandidate = {
+  candidateId: string;
+  objectName: string;
+  confidence: number;
+  previewImageUrl: string;
+  imageWidth: number;
+  imageHeight: number;
+  originalImageWidth: number;
+  originalImageHeight: number;
+  boundingBox: ObjectCandidateBoundingBox;
+  originalBoundingBox: ObjectCandidateBoundingBox;
+  expiresInSeconds: number;
+};
+
+export type ObjectCandidateCheckResult = {
+  profileId: number;
+  candidate: ObjectCandidate | null;
+};
+
+export type ObjectCandidateRequestImage = {
+  uri: string;
+  fileName?: string | null;
+  type?: string | null;
+};
+
 export type HiddenPrompt = {
   hiddenPromptId: number;
   prompt: string;
