@@ -657,6 +657,36 @@ def _position_to_json(position: FacePartPosition) -> dict:
     }
 
 
+def _feature_to_manifest(
+    name: str,
+    box: BoundingBox,
+    position: FacePartPosition,
+    image_width: int,
+    image_height: int,
+) -> dict[str, Any]:
+    width_percent = round(box.width / image_width * 100, 2)
+    height_percent = round(box.height / image_height * 100, 2)
+    return {
+        "x": box.x,
+        "y": box.y,
+        "width": box.width,
+        "height": box.height,
+        "center_x": position.x,
+        "center_y": position.y,
+        "x_percent": position.x_percent,
+        "y_percent": position.y_percent,
+        "width_percent": width_percent,
+        "height_percent": height_percent,
+        "target": {
+            "role": name,
+            "center": {"x": position.x, "y": position.y},
+            "size": {"width": box.width, "height": box.height},
+            "bbox": asdict(box),
+            "pivot": {"x": box.width // 2, "y": box.height // 2},
+        },
+    }
+
+
 def _bbox_from_mask(mask: np.ndarray) -> BoundingBox:
     ys, xs = np.where(mask > 0)
     if len(xs) == 0 or len(ys) == 0:
@@ -857,17 +887,21 @@ def _save_animation_manifest(
                 "height": face_bottom - face_top,
             },
             "features": {
-                name: {
-                    "x": boxes[name].x,
-                    "y": boxes[name].y,
-                    "width": boxes[name].width,
-                    "height": boxes[name].height,
-                    "center_x": positions[name].x,
-                    "center_y": positions[name].y,
-                }
+                name: _feature_to_manifest(
+                    name=name,
+                    box=boxes[name],
+                    position=positions[name],
+                    image_width=image_width,
+                    image_height=image_height,
+                )
                 for name in FACE_PART_NAMES
             },
             "expression_assets": {},
+            "placement_rule": {
+                "anchor": "center",
+                "resize": "fit_to_target_size",
+                "target_source": "face.features.{role}.target",
+            },
             "default_emotion": "original",
             "emotions": {
                 "neutral": {"label": "neutral", **mk_emo(nose_scale=0.6, mouth_scale=0.8, my=-4)},

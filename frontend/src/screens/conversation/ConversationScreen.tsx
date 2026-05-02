@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { endConversation } from '../../api/conversation/endConversation';
 import { sendConversationMessage } from '../../api/conversation/sendConversationMessage';
 import { subscribeConversation } from '../../api/conversation/subscribeConversation';
@@ -11,6 +11,7 @@ import {
   playConversationTts,
   stopConversationTts,
 } from '../../ai/ttsAudioPlayback';
+import AnimatedCharacterPreview from '../../components/conversation/AnimatedCharacterPreview';
 import { useVADRecorder } from '../../hooks/useVADRecorder';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useConversationStore } from '../../store/useConversationStore';
@@ -29,9 +30,11 @@ function ConversationScreen({ navigate }: ConversationScreenProps) {
   const [isEndingConversation, setIsEndingConversation] = useState(false);
   const [isSendingVoice, setIsSendingVoice] = useState(false);
   const [isAwaitingAiResponse, setIsAwaitingAiResponse] = useState(false);
+  const [isHistoryVisible, setIsHistoryVisible] = useState(false);
   const accessToken = useAuthStore((state) => state.accessToken);
   const profileId = useConversationStore((state) => state.profileId);
   const chatSessionId = useConversationStore((state) => state.chatSessionId);
+  const character = useConversationStore((state) => state.character);
   const recorder = useVADRecorder();
   const connectionStatus = useConversationStore(
     (state) => state.connectionStatus,
@@ -182,13 +185,24 @@ function ConversationScreen({ navigate }: ConversationScreenProps) {
   return (
     <View className="flex-1 bg-background-base px-6 py-8">
       <View className="rounded-2xl bg-white px-5 py-4">
-        <Text className="font-extrabold text-2xl text-black">대화 중</Text>
-        <Text className="mt-2 font-bold text-base text-black/50">
-          {getConversationStatusText(connectionStatus)}
-        </Text>
-        <Text className="mt-1 font-bold text-sm text-black/35">
-          {chatSessionId ?? '세션 없음'}
-        </Text>
+        <View className="flex-row items-start justify-between gap-3">
+          <View className="flex-1">
+            <Text className="font-extrabold text-2xl text-black">대화 중</Text>
+            <Text className="mt-2 font-bold text-base text-black/50">
+              {getConversationStatusText(connectionStatus)}
+            </Text>
+            <Text className="mt-1 font-bold text-sm text-black/35">
+              {chatSessionId ?? '세션 없음'}
+            </Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            className="rounded-xl bg-background-base px-4 py-3"
+            onPress={() => setIsHistoryVisible(true)}
+          >
+            <Text className="font-extrabold text-sm text-black">기록</Text>
+          </Pressable>
+        </View>
       </View>
 
       {errorMessage ? (
@@ -201,39 +215,9 @@ function ConversationScreen({ navigate }: ConversationScreenProps) {
 
       <ScrollView
         className="mt-5 flex-1"
-        contentContainerClassName="gap-3 pb-6"
+        contentContainerClassName="pb-6"
       >
-        {messages.length === 0 ? (
-          <View className="rounded-2xl bg-white px-5 py-8">
-            <Text className="text-center font-bold text-lg text-black/45">
-              응답을 기다리고 있어요.
-            </Text>
-          </View>
-        ) : (
-          messages.map((message) => (
-            <View
-              className={`max-w-full rounded-2xl px-5 py-4 ${
-                message.senderType === 'USER'
-                  ? 'self-end bg-primary'
-                  : 'self-start bg-white'
-              }`}
-              key={message.messageId}
-            >
-              <Text
-                className={`font-bold text-lg leading-7 ${
-                  message.senderType === 'USER' ? 'text-white' : 'text-black'
-                }`}
-              >
-                {message.displayText ?? message.content}
-              </Text>
-              {message.senderType === 'SYSTEM' && message.emotion ? (
-                <Text className="mt-2 font-bold text-sm text-black/35">
-                  {message.emotion} · {message.animation}
-                </Text>
-              ) : null}
-            </View>
-          ))
-        )}
+        <AnimatedCharacterPreview character={character} />
       </ScrollView>
 
       {recorder.error ? (
@@ -285,7 +269,78 @@ function ConversationScreen({ navigate }: ConversationScreenProps) {
           </Text>
         )}
       </Pressable>
+
+      <ConversationHistoryModal
+        messages={messages}
+        onClose={() => setIsHistoryVisible(false)}
+        visible={isHistoryVisible}
+      />
     </View>
+  );
+}
+
+function ConversationHistoryModal({
+  messages,
+  onClose,
+  visible,
+}: {
+  messages: ReturnType<typeof useConversationStore.getState>['messages'];
+  onClose: () => void;
+  visible: boolean;
+}) {
+  return (
+    <Modal animationType="fade" onRequestClose={onClose} transparent visible={visible}>
+      <View className="flex-1 bg-black/45 px-5 py-10">
+        <View className="flex-1 rounded-2xl bg-background-base px-4 py-4">
+          <View className="mb-4 flex-row items-center justify-between">
+            <Text className="font-extrabold text-2xl text-black">지난 채팅</Text>
+            <Pressable
+              accessibilityRole="button"
+              className="rounded-xl bg-black px-4 py-2"
+              onPress={onClose}
+            >
+              <Text className="font-extrabold text-sm text-white">닫기</Text>
+            </Pressable>
+          </View>
+
+          <ScrollView contentContainerClassName="gap-3 pb-3">
+            {messages.length === 0 ? (
+              <View className="rounded-2xl bg-white px-5 py-8">
+                <Text className="text-center font-bold text-lg text-black/45">
+                  아직 대화 기록이 없어요.
+                </Text>
+              </View>
+            ) : (
+              messages.map((message) => (
+                <View
+                  className={`max-w-full rounded-2xl px-5 py-4 ${
+                    message.senderType === 'USER'
+                      ? 'self-end bg-primary'
+                      : 'self-start bg-white'
+                  }`}
+                  key={message.messageId}
+                >
+                  <Text
+                    className={`font-bold text-lg leading-7 ${
+                      message.senderType === 'USER'
+                        ? 'text-white'
+                        : 'text-black'
+                    }`}
+                  >
+                    {message.displayText ?? message.content}
+                  </Text>
+                  {message.senderType === 'SYSTEM' && message.emotion ? (
+                    <Text className="mt-2 font-bold text-sm text-black/35">
+                      {message.emotion} · {message.animation}
+                    </Text>
+                  ) : null}
+                </View>
+              ))
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
   );
 }
 

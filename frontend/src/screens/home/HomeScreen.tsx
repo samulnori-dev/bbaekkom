@@ -65,7 +65,11 @@ function HomeScreen({ navigate }: HomeScreenProps) {
     },
     onSuccess: (data) => {
       console.log('대화 시작 성공:', data.chatSessionId);
-      setConversation(selectedProfileId as number, data.chatSessionId);
+      setConversation(
+        selectedProfileId as number,
+        data.chatSessionId,
+        recentCharacter,
+      );
       navigate('Conversation');
     },
   });

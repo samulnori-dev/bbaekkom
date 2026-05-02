@@ -1,14 +1,11 @@
 # 캐릭터 이미지 생성을 위한 기본 프롬프트
 DEFAULT_CHARACTER_PROMPT = (
-    "업로드된 사물 사진을 바탕으로 아이에게 친근한 귀여운 캐릭터 이미지를 생성하세요. "
-    "사물의 형태, 색상, 질감은 유지하고 사물 표면에 단순한 얼굴만 추가하세요. "
-    "얼굴은 눈 2개, 코 1개, 입 1개로만 구성하세요. "
-    "얼굴 요소는 사물 색상과 명확하게 대비되는 단일한 평면 색상으로 표현하세요. "
-    "어두운 사물에는 밝은 얼굴 색상, 밝은 사물에는 어두운 얼굴 색상을 사용하세요. "
-    "눈은 좌우 대칭인 두 개의 원형 점으로 배치하세요. "
-    "코는 두 눈 사이 아래에 아주 작은 점 또는 작은 타원으로 배치하세요. "
-    "입은 코 아래에 얇고 깨끗한 미소 선으로 배치하세요. "
-    "눈, 코, 입은 서로 닿지 않는 독립된 파츠이며 배경과 선명하게 구분되어야 합니다. "
-    "그림자, 입체감, 장식, 다른 얼굴 요소 없이 사물 표면에 각인된 듯한 어린이 앱 스타일로 표현하세요. "
-    "결과는 생성된 캐릭터 이미지만 반환하세요."
+    "Use the uploaded object as-is. Do not change its shape. "
+    "Only add a simple face to the front surface. "
+    "The face must contain exactly four parts: left eye, right eye, nose, mouth. "
+    "Do not add arms, legs, eyebrows, cheeks, blush, eyelashes, ears, hair, accessories, shadows, or any other marks. "
+    "Draw two plain eyes, one clearly visible nose, and one plain mouth. "
+    "Place the nose between the eyes and above the mouth. "
+    "Keep empty space between eyes, nose, and mouth. "
+    "Return only the object with eyes, nose, and mouth."
 )

@@ -1,3 +1,5 @@
+import type { CharacterDetail } from './character';
+
 export type ChatSseEventName = 'init' | 'conversation' | 'end';
 
 export type ChatSseInitEvent = {
@@ -64,6 +66,7 @@ export type ConversationMessage = ChatConversationMessage & {
 export type ConversationState = {
   profileId: number | null;
   chatSessionId: string | null;
+  character: CharacterDetail | null;
   connectionStatus: ConversationConnectionStatus;
   messages: ConversationMessage[];
   errorMessage: string | null;
@@ -74,7 +77,11 @@ export type ConversationState = {
   clearChatSessionId: () => void;
   resetConversation: () => void;
   setConnectionStatus: (connectionStatus: ConversationConnectionStatus) => void;
-  setConversation: (profileId: number, chatSessionId: string) => void;
+  setConversation: (
+    profileId: number,
+    chatSessionId: string,
+    character?: CharacterDetail | null,
+  ) => void;
   setChatSessionId: (chatSessionId: string) => void;
   setErrorMessage: (errorMessage: string | null) => void;
 };
