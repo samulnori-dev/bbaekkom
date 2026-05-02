@@ -1,10 +1,10 @@
-name: bbaekkom
+name: bbaekkom-ai-prod
 
 services:
   bbaekkom-ai:
-    container_name: bbaekkom-ai
+    container_name: bbaekkom-ai-prod
     build:
-      context: .
+      context: ../ai
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
