@@ -26,7 +26,8 @@ pipeline {
             steps {
                 updateGitlabCommitStatus name: 'jenkins-deploy', state: 'running'
                 echo "🚀 깃랩에서 소스 코드를 가져오는 중..."
-                git branch: 'master', credentialsId: "${GIT_CREDENTIAL_ID}", url: "${GIT_URL}"
+                // TODO: 테스트 완료 후 'master'로 복원
+                git branch: 'test/cd', credentialsId: "${GIT_CREDENTIAL_ID}", url: "${GIT_URL}"
             }
         }
 
@@ -38,10 +39,10 @@ pipeline {
         }
 
         stage('3. Build & Push Backend') {
-            // backend 코드가 변경된 경우에만 이미지 빌드
-            when {
-                changeset "backend/**"
-            }
+            // TODO: 테스트 완료 후 changeset 조건 복원
+            // when {
+            //     changeset "backend/**"
+            // }
             steps {
                 script {
                     dir('backend') {
@@ -57,13 +58,13 @@ pipeline {
         }
 
         stage('4. Deploy Backend to PROD Server') {
-            // backend 코드 또는 infra 설정 변경 시 재배포
-            when {
-                anyOf {
-                    changeset "backend/**"
-                    changeset "infra/**"
-                }
-            }
+            // TODO: 테스트 완료 후 changeset 조건 복원
+            // when {
+            //     anyOf {
+            //         changeset "backend/**"
+            //         changeset "infra/**"
+            //     }
+            // }
             steps {
                 echo "============================================="
                 echo "🚀 [Backend Deploy] 백엔드 서버 배포 시작"
