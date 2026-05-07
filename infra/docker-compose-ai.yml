@@ -3,9 +3,7 @@ name: bbaekkom-ai-prod
 services:
   bbaekkom-ai:
     container_name: bbaekkom-ai-prod
-    build:
-      context: ../ai
-      dockerfile: Dockerfile
+    image: ${DOCKER_HUB_USERNAME}/bbaekkom-ai:latest
     ports:
       - "8000:8000"
     env_file:
