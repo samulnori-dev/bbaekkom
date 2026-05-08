@@ -3,6 +3,7 @@ package com.samulnori.bbaekkom.config;
 import com.samulnori.bbaekkom.common.exception.ErrorCode;
 import com.samulnori.bbaekkom.common.security.JwtAuthenticationFilter;
 import com.samulnori.bbaekkom.common.util.ErrorUtils;
+import jakarta.servlet.DispatcherType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -58,6 +59,7 @@ public class SecurityConfig {
                 // 엔드포인트별 인가(Authorization) 정책
                 // TODO: JWT 구현 완료 후 각 도메인 담당자가 해당 경로의 권한을 세분화해야 합니다.
                 .authorizeHttpRequests(auth -> auth
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/v1/profiles/*/characters/**").authenticated()
                         .requestMatchers("/api/v1/profiles/*/chats/**").authenticated()
                         .requestMatchers("/api/v1/profiles/*/objects/**").authenticated()
