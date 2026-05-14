@@ -84,3 +84,14 @@ report:
   generation:
     cron: ${REPORT_GENERATION_CRON:0 0 0 * * MON}
     zone: ${REPORT_GENERATION_ZONE:Asia/Seoul}
+
+smartthings:
+  api-base-url: ${SMARTTHINGS_API_BASE_URL:https://api.smartthings.com}
+  auth-base-url: ${SMARTTHINGS_AUTH_BASE_URL:https://api.smartthings.com/oauth/authorize}
+  token-url: ${SMARTTHINGS_TOKEN_URL:https://api.smartthings.com/oauth/token}
+  client-id: ${SMARTTHINGS_CLIENT_ID:}
+  client-secret: ${SMARTTHINGS_CLIENT_SECRET:}
+  redirect-uri: ${SMARTTHINGS_REDIRECT_URI:}
+  token-secret: ${SMARTTHINGS_TOKEN_SECRET:}
+  connect-timeout-ms: ${SMARTTHINGS_CONNECT_TIMEOUT_MS:3000}
+  response-timeout-ms: ${SMARTTHINGS_RESPONSE_TIMEOUT_MS:10000}
